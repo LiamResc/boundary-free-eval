@@ -21,22 +21,30 @@ from boundary_free.stream import CLOCK_ALLOWANCE, Change, Schedule
 ARM_TARGET_RANGE = 0.3   # targets fall within this of the track's middle, metres (one shove moves 24-30 cm at most)
 
 
-def arm_schedule(seed=0, speed_noise=0.0, position_noise=0.0):
+ARM_FRICTION_START = 0.3
+ARM_FRICTION_CHANGES = (Change(at=39.0, to=0.45), Change(at=63.0, to=0.55, over=12.0), Change(at=81.0, to=0.45),
+                        Change(at=111.0, to=0.35))
+
+
+def arm_schedule(seed=0, speed_noise=0.0, position_noise=0.0, change_size=1.0):
     """The arm world's stream: 26 targets, 6 s apart (156 s), and a hidden friction schedule.
 
     Friction starts at static's 0.3, jumps to 0.45 at 39 s, drifts to 0.55 over 63-75 s, comes back to 0.45 at 81 s
     (a recurring context, but never static's value again) and drops to 0.35 at 111 s. Every value stays between 0.3
     and 0.55: the smallest possible move fits the 1 cm tolerance, and braking always releases the block. No change
     starts or ends on a target switch, so a new target is never a hint. Mass stays at 1 kg: it cannot matter here.
+
+    change_size scales how far every change moves friction from 0.3, keeping the times (and so the announcements):
+    at 0.5 the friction goes 0.375, drifts to 0.425, back to 0.375, down to 0.325; at 0 it never changes.
     """
     rng = np.random.default_rng(seed)
     return Schedule(
         targets=tuple(float(x) for x in np.round(rng.uniform(-ARM_TARGET_RANGE, ARM_TARGET_RANGE, 26), 2)),
         target_every=6.0,
-        friction_start=0.3,
+        friction_start=ARM_FRICTION_START,
         mass_start=1.0,
-        friction_changes=(Change(at=39.0, to=0.45), Change(at=63.0, to=0.55, over=12.0), Change(at=81.0, to=0.45),
-                          Change(at=111.0, to=0.35)),
+        friction_changes=tuple(Change(c.at, ARM_FRICTION_START + change_size * (c.to - ARM_FRICTION_START), c.over)
+                               for c in ARM_FRICTION_CHANGES),
         speed_noise=speed_noise,
         position_noise=position_noise,
         noise_seed=seed,
