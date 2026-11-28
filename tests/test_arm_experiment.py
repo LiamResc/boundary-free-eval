@@ -77,8 +77,8 @@ def test_snr_of_the_first_jump():
 
 
 def test_candidates_and_controllers():
-    assert len(candidates("told")) == len(candidates("forgetting only")) == 4
-    assert len(candidates("CUSUM")) == len(candidates("GLR")) == 12
+    assert len(candidates("told")) == len(candidates("forgetting only")) == 7
+    assert len(candidates("CUSUM")) == len(candidates("GLR")) == 28
     world = ArmWorld()
     cusum = controller_maker("CUSUM", 0.9, 2.5)(world, None)
     glr = controller_maker("GLR", 0.95, 9.0)(world, None)

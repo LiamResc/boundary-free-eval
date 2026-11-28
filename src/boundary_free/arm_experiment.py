@@ -37,8 +37,10 @@ NOISES = (0.0, 0.005, 0.01, 0.02)           # speed noise, m/s
 CHANGE_SIZES = (0.1, 0.25, 0.5, 1.0)        # how far each change moves friction from 0.3, as a share of the schedule's
 POSITION_NOISE = 0.002                      # m, the same in every run
 VERSIONS = ("told", "CUSUM", "GLR", "forgetting only")
-FORGETTINGS = (0.8, 0.9, 0.95, 0.98)        # memory of about 5 / 10 / 20 / 50 readings
-THRESHOLDS = {"CUSUM": (2.5, 5.0, 7.5), "GLR": (3.0, 6.0, 9.0)}   # the detectors' thresholds (CUSUM's k stays 0.5)
+# Memory of about 2 / 3 / 5 / 10 / 20 / 50 / 100 readings. The first full run (2026-11-28) had 0.8-0.98 and three
+# thresholds each, and the tuning landed on the edges, so both lists were widened.
+FORGETTINGS = (0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99)
+THRESHOLDS = {"CUSUM": (1.5, 2.5, 5.0, 7.5), "GLR": (3.0, 6.0, 9.0, 12.0)}   # the detectors' thresholds (CUSUM's k stays 0.5)
 TRAINING_STREAMS = tuple(range(100, 108))
 TEST_STREAMS = tuple(range(300, 340))
 CHECK_EVERY = 2.0   # seconds between regret checkpoints: sparser than the demos, as there are thousands of runs
