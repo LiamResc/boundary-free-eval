@@ -53,6 +53,62 @@ The *data* is what is happening in the world at a given time step.
 The stream is a single "long" continuous run with no resets. Push targets will arrive one after another, and friction and mass change along the way on a hidden schedule.
 All the controller can see is the blocks position, its speed and the current target.
 
+# Controllers
+All the controllers in this experiment share the same goal and are designed to complete the same task: Shove a block so that it slides to a target. The controllers differ only in where their friction estimate comes from.
+
+## The shove rule (shared by every controller)
+<!-- What does every controller do when the block is still and away from its target? How is the release speed chosen from a friction estimate? What is "certainty equivalence"? What happens when the estimate is too low, or too high? -->
+When the block is still and away from its target, the controllers work out how fast to shove it so that it end up exactly at the target (assuming its internal friction estimate is correct). Then shove, wait for it to stop, and see if you need to shove again.
+
+The ball's (attached to the arm) acceleration is fixed. The ball starts at a fixed place (1cm behind the block). Because of these two things, choosing a release speed fixes where the block is 
+
+### Two parts of the blocks motion
+There is the shove where the ball is pushing the block at a constant acceleration, and then the slide, where the ball is no longer in contact with the block and the block is decelerating (constant as well).
+
+The controller works out what the release speed of the block ought to be for it to end up at its target. For an object starting at rest and accelerating at some constant a, you have
+$\text{distance} = \dfrac{v^2}{2a}$. This equaiton is relevant to both the shove and the slide components of motion. 
+
+**Shove**:The ball travels $\text{distance} = \dfrac{v^2}{2A}$, and therefore the block travels $\text{distance} = \dfrac{v^2}{2A} - s$ where s is the start distance between the block and the ball. Once release speed is reached, the block slides a distance of
+$\text{slide} = \dfrac{v^2}{2 \mu g}$. The block moves a total of distance + slide, which comes out to
+
+$$
+D = \frac{v^2}{2A} - s + \frac{v^2}{2 \mu g}
+$$
+
+where you can solve for v, given that we know how far it must slide.
+
+Every controller plans with its friction estimate as if it were exactly correct, ignoring its uncertaintly. This is called **certainty equivalence**
+
+
+
+## Static
+<!-- What does it believe about friction, and does that belief ever change? What does it stand for in the real world? When is its regret exactly zero? -->
+
+## Oracle
+<!-- What is it given that no real robot could have? Why is it in the experiment if it could never exist? How does it become the deviation in deviation regret? -->
+
+## Adaptive
+<!-- What the three adaptive versions share: how friction is measured from a free slide, how each reading updates the estimate, what the forgetting factor does, and the one response to a change ("becoming unsure"). -->
+
+### Told
+<!-- What is it told, and when? What does it do when it is told? What kind of benchmark does it stand for? -->
+
+### Self-detected (CUSUM and GLR)
+<!-- How does it notice a change for itself? What is a prediction error? How do CUSUM and GLR each turn prediction errors into an alarm? What happens on an alarm? -->
+
+### Forgetting only
+<!-- What happens when friction changes and nothing tells it? Why is it in the experiment? -->
+
+## At a glance
+
+| Controller | Friction estimate it plans with | Does it learn? | What makes it become unsure |
+|---|---|---|---|
+| Static | | | |
+| Oracle | | | |
+| Told | | | |
+| Self-detected | | | |
+| Forgetting only | | | |
+
 # Regret
 
 Regret is measured at a moment in time, and it tells you how much better the oracle controller would have done if it had taken over right then. 
